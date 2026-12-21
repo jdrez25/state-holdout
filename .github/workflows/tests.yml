@@ -1,0 +1,20 @@
+name: Tests
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -v
+      - run: python sensitivity.py holdout.csv --max-drop 2
+      - run: python sensitivity.py leave_one_out.csv --max-drop 6
