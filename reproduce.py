@@ -10,6 +10,19 @@ from sklearn.model_selection import GroupShuffleSplit, LeaveOneGroupOut
 from sklearn.tree import DecisionTreeRegressor
 
 
+# State FIPS identifiers for the 50 states and D.C. in this study.
+STATE_FIPS = {
+    "AL": 1, "AK": 2, "AZ": 4, "AR": 5, "CA": 6, "CO": 8, "CT": 9, "DE": 10,
+    "DC": 11, "FL": 12, "GA": 13, "HI": 15, "ID": 16, "IL": 17, "IN": 18,
+    "IA": 19, "KS": 20, "KY": 21, "LA": 22, "ME": 23, "MD": 24, "MA": 25,
+    "MI": 26, "MN": 27, "MS": 28, "MO": 29, "MT": 30, "NE": 31, "NV": 32,
+    "NH": 33, "NJ": 34, "NM": 35, "NY": 36, "NC": 37, "ND": 38, "OH": 39,
+    "OK": 40, "OR": 41, "PA": 42, "RI": 44, "SC": 45, "SD": 46, "TN": 47,
+    "TX": 48, "UT": 49, "VT": 50, "VA": 51, "WA": 53, "WV": 54, "WI": 55,
+    "WY": 56,
+}
+
+
 def load_counties(path):
     data = pd.read_csv(path)
     state = data["State.Abbreviation"]
@@ -18,6 +31,8 @@ def load_counties(path):
                 + data["County.FIPS.Code"].astype(str).str.zfill(3))
     if not fips.is_unique or not fips.equals(expected):
         raise ValueError("invalid county identifiers")
+    if not state.map(STATE_FIPS).eq(data["State.FIPS.Code"]).all():
+        raise ValueError("state abbreviation disagrees with state FIPS code")
     if state.isna().any() or state.nunique() != 51 or len(data) != 2715:
         raise ValueError("expected 2,715 counties in 51 jurisdictions")
 

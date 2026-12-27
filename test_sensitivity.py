@@ -1,4 +1,6 @@
 from fractions import Fraction
+from importlib.util import find_spec
+from io import StringIO
 from itertools import combinations
 from pathlib import Path
 from random import Random
@@ -13,6 +15,19 @@ ROOT = Path(__file__).parent
 def gap_after(groups, omitted):
     kept = [g for g in groups if g.name not in omitted]
     return sum(g.delta for g in kept) / sum(g.count for g in kept)
+
+
+class TestCountyInputs(unittest.TestCase):
+    @unittest.skipUnless(all(find_spec(pkg) for pkg in ("sklearn", "numpy", "pandas")),
+                         "county reconstruction dependencies unavailable")
+    def test_swapped_state_labels(self):
+        from reproduce import load_counties
+
+        # Preserve the county IDs and the total for each state while swapping labels.
+        header = "State.Abbreviation,State.FIPS.Code,County.FIPS.Code,Five-digit.FIPS.Code"
+        data = StringIO(header + "\nKY,1,1,1001\nAL,21,1,21001\n")
+        with self.assertRaisesRegex(ValueError, "abbreviation"):
+            load_counties(data)
 
 
 class TestBounds(unittest.TestCase):
