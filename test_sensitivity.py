@@ -34,6 +34,24 @@ class TestBounds(unittest.TestCase):
         flips = [g.name for g in groups if gap_after(groups, [g.name]) > 0]
         self.assertEqual(flips, ["KY"])
 
+    def test_published_loss_gaps(self):
+        holdout = load_groups(ROOT / "holdout.csv")
+        pooled = load_groups(ROOT / "leave_one_out.csv")
+        # The subset search and solver share these inputs. Check the original
+        # summed differences before comparing the two algorithms.
+        self.assertEqual(sum(g.delta for g in holdout), Fraction("-95.34501404"))
+        self.assertEqual(sum(g.delta for g in pooled), Fraction("480.08876700"))
+        sizes = {g.name: g.count for g in pooled}
+        for group in holdout:
+            self.assertEqual(group.count, sizes[group.name], group.name)
+
+        for k, expected in enumerate([(-0.1700, -0.1700), (-0.3080, 0.1367), (-0.4411, 0.2184)]):
+            low, high = bounds(holdout, k)
+            self.assertAlmostEqual(float(low.gap), expected[0], places=4)
+            self.assertAlmostEqual(float(high.gap), expected[1], places=4)
+        self.assertAlmostEqual(float(bounds(pooled, 5)[0].gap), 0.020, places=3)
+        self.assertAlmostEqual(float(bounds(pooled, 6)[0].gap), -0.007, places=3)
+
     def test_unequal_group_sizes(self):
         rng = Random(4770)
         for size in range(1, 9):
