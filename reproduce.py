@@ -29,7 +29,8 @@ def load_counties(path):
     fips = data["Five-digit.FIPS.Code"].astype(str).str.zfill(5)
     expected = (data["State.FIPS.Code"].astype(str).str.zfill(2)
                 + data["County.FIPS.Code"].astype(str).str.zfill(3))
-    if not fips.is_unique or not fips.equals(expected):
+    five_digits = fips.str.fullmatch(r"[0-9]{5}", na=False)
+    if not five_digits.all() or not fips.is_unique or not fips.equals(expected):
         raise ValueError("invalid county identifiers")
     if not state.map(STATE_FIPS).eq(data["State.FIPS.Code"]).all():
         raise ValueError("state abbreviation disagrees with state FIPS code")

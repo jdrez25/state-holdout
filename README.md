@@ -1,6 +1,6 @@
 # How many states can change the winning model?
 
-A six-leaf regression tree predicted county poor-health rates with **0.170 percentage points** less mean absolute error (MAE) than linear regression on 561 counties in 11 held-out jurisdictions. Leave Kentucky's 115 counties out of the score and linear regression wins by **0.137 points**. Only the scoring set changed. Neither model was refit.
+A six-leaf regression tree predicted county poor-health rates with **0.170 percentage points** less mean absolute error (MAE) than linear regression on 561 counties in 11 held-out jurisdictions. I took Kentucky’s 115 counties out of the score and kept every other prediction. Linear regression won by **0.137 points**. I didn’t refit either model.
 
 Kentucky was the only single omission that reversed the ranking. How much would the answer change if the test covered every jurisdiction?
 
@@ -13,7 +13,7 @@ The second row uses 51 separate fits of each model. Each county gets one predict
 
 ## Run the comparison
 
-The two CSVs contain the paired loss totals needed to check both rankings. The solver and tests use only the Python standard library.
+The two CSVs contain the paired loss totals needed to check both rankings. The solver uses only the Python standard library. The county input tests also need the packages in [requirements.txt](requirements.txt).
 
 ```sh
 python sensitivity.py holdout.csv --max-drop 2
@@ -54,7 +54,7 @@ The solver uses exact fractions for the supplied decimals. The fitted error tota
 
 ## Rebuild the paired errors
 
-The example extends Jack Dresner's Penn STAT/OIDD 4770 county health analysis. The original analysis followed Professor Waterman's starter notebook for data loading and state summaries, and Module 08 and HW4 for the split and tree. The course dataset and notebook are excluded. With an authorized local copy of the input, run the following in a Python 3.12 environment.
+I extended my county health analysis from STAT/OIDD 4770 at Penn. The original analysis followed Professor Waterman's starter notebook for data loading and state summaries, and Module 08 and HW4 for the split and tree. The course dataset and notebook are excluded. With an authorized local copy of the input, run the following in a Python 3.12 environment.
 
 ```sh
 python -m pip install -r requirements.txt

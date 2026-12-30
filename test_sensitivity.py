@@ -17,16 +17,25 @@ def gap_after(groups, omitted):
     return sum(g.delta for g in kept) / sum(g.count for g in kept)
 
 
+@unittest.skipUnless(all(find_spec(pkg) for pkg in ("sklearn", "numpy", "pandas")),
+                     "county reconstruction dependencies unavailable")
 class TestCountyInputs(unittest.TestCase):
-    @unittest.skipUnless(all(find_spec(pkg) for pkg in ("sklearn", "numpy", "pandas")),
-                         "county reconstruction dependencies unavailable")
+    header = "State.Abbreviation,State.FIPS.Code,County.FIPS.Code,Five-digit.FIPS.Code"
+
     def test_swapped_state_labels(self):
         from reproduce import load_counties
 
         # Preserve the county IDs and the total for each state while swapping labels.
-        header = "State.Abbreviation,State.FIPS.Code,County.FIPS.Code,Five-digit.FIPS.Code"
-        data = StringIO(header + "\nKY,1,1,1001\nAL,21,1,21001\n")
+        data = StringIO(self.header + "\nKY,1,1,1001\nAL,21,1,21001\n")
         with self.assertRaisesRegex(ValueError, "abbreviation"):
+            load_counties(data)
+
+    def test_extra_county_digit(self):
+        from reproduce import load_counties
+
+        # The parts agree with each other, but the full code has six digits.
+        data = StringIO(self.header + "\nKY,21,1000,211000\n")
+        with self.assertRaisesRegex(ValueError, "county identifiers"):
             load_counties(data)
 
 
